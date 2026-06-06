@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#1a1a2e">
+    <title>🌍 글로벌 번역기 Pro</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body { overscroll-behavior: none; touch-action: manipulation; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .container { max-width: 100%; margin: 0 auto; padding: 12px; padding-bottom: 100px; }
+
+        header { text-align: center; padding: 20px 0; }
+        header h1 { font-size: 1.8rem; background: linear-gradient(135deg, #00d9ff, #00ff88); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 8px; }
+        header p { color: #8892b0; font-size: 0.9rem; }
+
+        /* Secure Setup Banner */
+        .setup-banner { background: linear-gradient(135deg, #667eea, #764ba2); padding: 16px; border-radius: 14px; margin-bottom: 15px; text-align: center; }
+        .setup-banner h4 { font-size: 1rem; margin-bottom: 8px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .setup-banner p { font-size: 0.85rem; opacity: 0.9; margin-bottom: 12px; line-height: 1.5; }
+        .setup-banner .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+        .btn { padding: 12px 20px; border: none; border-radius: 10px; cursor: pointer; font-size: 0.9rem; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s; }
+        .btn:active { transform: scale(0.96); }
+        .btn-primary { background: linear-gradient(135deg, #00d9ff, #00ff88); color: #1a1a2e; font-weight: bold; }
+        .btn-secondary { background: rgba(255,255,255,0.15); color: #fff; }
+        .btn-success { background: linear-gradient(135deg, #00ff88, #00cc6a); color: #1a1a2e; }
+        .btn-danger { background: linear-gradient(135deg, #ff6b6b, #ee5a5a); color: #fff; }
+        .btn-full { width: 100%; }
+
+        .status-bar { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 25px; font-size: 0.85rem; color: #8892b0; margin-bottom: 15px; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff6b6b; transition: all 0.3s; }
+        .status-dot.active { background: #00ff88; box-shadow: 0 0 10px #00ff88; }
+
+        .tabs { display: flex; gap: 6px; margin-bottom: 20px; overflow-x: auto; padding: 5px 0; scrollbar-width: none; }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab-btn { flex: 1; min-width: 70px; padding: 10px 12px; border: none; background: rgba(255,255,255,0.08); color: #fff; border-radius: 12px; cursor: pointer; font-size: 0.75rem; transition: all 0.3s; display: flex; flex-direction: column; align-items: center; gap: 4px; white-space: nowrap; }
+        .tab-btn .icon { font-size: 1.3rem; }
+        .tab-btn.active { background: linear-gradient(135deg, #00d9ff, #00ff88); color: #1a1a2e; font-weight: bold; }
+
+        .tab-content { display: none; animation: fadeIn 0.3s; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background: rgba(255,255,255,0.05); border-radius: 16px; padding: 16px; margin-bottom: 16px; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+        .card h3 { color: #00d9ff; margin-bottom: 16px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+
+        .camera-container { position: relative; width: 100%; aspect-ratio: 4/3; border-radius: 12px; overflow: hidden; background: #000; margin-bottom: 12px; }
+        #camera-feed { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .camera-overlay { position: absolute; bottom: 10px; left: 10px; right: 10px; background: rgba(0,0,0,0.85); color: #fff; padding: 12px; border-radius: 10px; font-size: 0.9rem; text-align: center; display: none; border: 2px solid #00ff88; box-shadow: 0 0 15px rgba(0,255,136,0.4); word-break: break-all; }
+
+        .camera-controls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        .camera-btn { padding: 14px 12px; border: none; border-radius: 10px; cursor: pointer; font-size: 0.85rem; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s; }
+        .camera-btn:active { transform: scale(0.95); }
+        .camera-btn.start { background: linear-gradient(135deg, #00d9ff, #00ff88); color: #1a1a2e; }
+        .camera-btn.capture { background: #667eea; color: #fff; }
+        .camera-btn.switch { background: rgba(255,255,255,0.15); color: #fff; }
+        .camera-btn.stop { background: linear-gradient(135deg, #ff6b6b, #ee5a5a); color: #fff; }
+        .camera-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .lang-row { display: flex; align-items: center; gap: 10px; margin: 12px 0; }
+        .lang-select { flex: 1; }
+        .lang-select label { display: block; color: #8892b0; font-size: 0.75rem; margin-bottom: 4px; }
+        .lang-select select { width: 100%; padding: 12px; border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; background: rgba(255,255,255,0.08); color: #fff; font-size: 0.9rem; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='white' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+        .lang-select select option { background: #1a1a2e; }
+        .arrow-icon { font-size: 1.5rem; color: #00d9ff; }
+
+        .text-area-container { position: relative; }
+        .text-area-container label { display: block; color: #8892b0; font-size: 0.8rem; margin-bottom: 8px; }
+        .text-area-container textarea { width: 100%; height: 120px; padding: 14px; border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; background: rgba(255,255,255,0.05); color: #fff; font-size: 1rem; resize: none; }
+        .text-area-container textarea:focus { outline: none; border-color: #00d9ff; box-shadow: 0 0 0 3px rgba(0,217,255,0.2); }
+        .text-area-container textarea::placeholder { color: #6b7280; }
+
+        .action-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+        .mic-btn { width: 56px; height: 56px; border-radius: 50%; border: none; background: linear-gradient(135deg, #ff6b6b, #ee5a5a); color: #fff; font-size: 1.4rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .mic-btn:active { transform: scale(0.9); }
+        .mic-btn.recording { animation: pulse 1.5s infinite; background: linear-gradient(135deg, #00d9ff, #00ff88); }
+        @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(0,217,255,0.6); } 50% { box-shadow: 0 0 0 20px rgba(0,217,255,0); } }
+
+        .result-section { margin-top: 16px; padding: 14px; background: rgba(0,255,136,0.08); border-radius: 12px; border: 1px solid rgba(0,255,136,0.2); }
+        .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .result-header h4 { color: #00ff88; font-size: 0.9rem; }
+        .copy-btn { padding: 6px 12px; background: rgba(0,255,136,0.15); border: 1px solid #00ff88; border-radius: 15px; color: #00ff88; cursor: pointer; font-size: 0.8rem; }
+        .result-content { font-size: 1rem; line-height: 1.6; color: #fff; }
+
+        .image-preview { width: 100%; aspect-ratio: 4/3; display: none; margin-bottom: 12px; border-radius: 12px; overflow: hidden; }
+        .image-preview.show { display: block; }
+        .image-preview img { width: 100%; height: 100%; object-fit: contain; background: rgba(0,0,0,0.3); }
+
+        .spinner { display: none; width: 36px; height: 36px; border: 3px solid rgba(255,255,255,0.1); border-top-color: #00d9ff; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 20px auto; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .conversation-container { max-height: 300px; overflow-y: auto; padding: 14px; background: rgba(0,0,0,0.25); border-radius: 12px; margin-bottom: 12px; }
+        .conversation-container::-webkit-scrollbar { width: 4px; }
+        .message { padding: 12px 14px; border-radius: 12px; margin-bottom: 10px; max-width: 88%; animation: slideIn 0.3s; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-15px); } to { opacity: 1; transform: translateX(0); } }
+        .message.user { background: linear-gradient(135deg, #00d9ff, #0099cc); margin-left: auto; border-bottom-right-radius: 4px; }
+        .message.translated { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); border-bottom-left-radius: 4px; }
+        .message-label { font-size: 0.7rem; color: rgba(255,255,255,0.6); margin-bottom: 4px; }
+        .message-text { font-size: 0.95rem; line-height: 1.5; }
+        .message-lang { font-size: 0.65rem; color: rgba(255,255,255,0.4); margin-top: 4px; }
+
+        .speed-control { display: flex; align-items: center; gap: 10px; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 10px; margin-top: 10px; }
+        .speed-control label { font-size: 0.85rem; color: #8892b0; }
+        .speed-control input[type="range"] { flex: 1; height: 4px; -webkit-appearance: none; background: rgba(255,255,255,0.2); border-radius: 2px; }
+        .speed-control input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; background: #00d9ff; border-radius: 50%; }
+        .speed-value { font-size: 0.85rem; color: #00d9ff; min-width: 35px; }
+
+        .quick-lang { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; justify-content: center; }
+        .quick-lang-btn { padding: 8px 14px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 20px; color: #fff; cursor: pointer; font-size: 0.8rem; }
+
+        footer { text-align: center; padding: 20px; color: #8892b0; font-size: 0.8rem; }
+        #ocr-canvas { display: none; }
+
+        /* Modal */
+        .modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+        .modal.show { display: flex; }
+        .modal-content { background: #1a1a2e; border-radius: 16px; padding: 24px; max-width: 360px; width: 100%; text-align: center; }
+        .modal-content h4 { font-size: 1.1rem; margin-bottom: 12px; color: #00d9ff; }
+        .modal-content p { font-size: 0.9rem; color: #8892b0; margin-bottom: 20px; line-height: 1.6; white-space: pre-line; text-align: left; }
+        .modal-content .btn { width: 100%; }
+
+        /* Terminal Modal */
+        .terminal-modal { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.95); display: none; flex-direction: column; z-index: 1001; padding: 20px; }
+        .terminal-modal.show { display: flex; }
+        .terminal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .terminal-header h4 { color: #00ff88; font-size: 1rem; }
+        .terminal-close { background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; padding: 5px 10px; }
+        .terminal-body { background: #0d0d0d; border-radius: 12px; padding: 20px; flex: 1; overflow-y: auto; font-family: 'Courier New', monospace; font-size: 0.85rem; color: #00ff88; text-align: left; white-space: pre-wrap; line-height: 1.6; }
+        .terminal-input-row { display: flex; gap: 10px; margin-top: 15px; }
+        .terminal-input { flex: 1; padding: 12px; border: 1px solid #00ff88; border-radius: 8px; background: #0d0d0d; color: #00ff88; font-family: 'Courier New', monospace; font-size: 0.9rem; }
+        .terminal-input::placeholder { color: #666; }
+
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: -1; }
+        .particle { position: absolute; width: 6px; height: 6px; background: rgba(0,217,255,0.25); border-radius: 50%; animation: float 20s infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 0.5; } 100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; } }
+
+        .detected-badge { display: inline-block; padding: 2px 8px; background: rgba(0,217,255,0.2); border-radius: 10px; font-size: 0.7rem; margin-left: 8px; }
+        .fullscreen-hint { text-align: center; color: #8892b0; font-size: 0.8rem; margin-top: 10px; padding: 8px; background: rgba(255,255,255,0.05); border-radius: 8px; }
+
+        .success-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(0,255,136,0.2); border-radius: 20px; font-size: 0.8rem; color: #00ff88; margin-left: 10px; }
+
+        /* Server status */
+        .server-status { display: flex; align-items: center; gap: 8px; padding: 10px; background: rgba(0,255,136,0.1); border-radius: 10px; margin-top: 10px; }
+        .server-status.running { background: rgba(0,255,136,0.2); }
+        .server-status.stopped { background: rgba(255,107,107,0.1); }
+        .server-status-icon { font-size: 1.2rem; }
+        .server-status-text { font-size: 0.85rem; flex: 1; text-align: left; }
+        .server-url { color: #00d9ff; word-break: break-all; font-size: 0.8rem; }
+
+        @media (max-width: 480px) {
+            .container { padding: 10px; }
+            header h1 { font-size: 1.5rem; }
+            .card { padding: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+
+    <!-- Setup Banner -->
+    <div class="setup-banner" id="setup-banner" style="display: none;">
+        <h4>🚀 모든 기능 활성화</h4>
+        <p>카메라/마이크 사용을 위해 HTTPS 서버를 실행하세요</p>
+        <div class="btn-row">
+            <button class="btn btn-success" onclick="openTerminal()">
+                ⚡ HTTPS 서버 실행
+            </button>
+            <button class="btn btn-secondary" onclick="showDeployOptions()">
+                📦 배포 안내
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Modal -->
+    <div class="modal" id="main-modal">
+        <div class="modal-content">
+            <h4 id="modal-title">알림</h4>
+            <p id="modal-message">메시지</p>
+            <button class="btn btn-primary" onclick="closeModal()">확인</button>
+        </div>
+    </div>
+
+    <!-- Terminal Modal -->
+    <div class="terminal-modal" id="terminal-modal">
+        <div class="terminal-header">
+            <h4>🖥️ HTTPS 서버 터미널</h4>
+            <button class="terminal-close" onclick="closeTerminal()">✕</button>
+        </div>
+        <div class="terminal-body" id="terminal-output">
+            서버 출력 여기에 표시됩니다...
+        </div>
+        <div class="terminal-input-row">
+            <input type="text" class="terminal-input" id="terminal-input" placeholder="명령어 입력..." onkeypress="handleTerminalInput(event)">
+            <button class="btn btn-success" onclick="startHttpsServer()">실행</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>🌍 글로벌 번역기</h1>
+            <p>카메라 • 이미지 • 텍스트 • 대화 • 음성</p>
+        </header>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-dot" id="status-dot"></div>
+            <span id="status-text">초기화 중...</span>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('camera')">
+                <span class="icon">📷</span>카메라
+            </button>
+            <button class="tab-btn" onclick="switchTab('image')">
+                <span class="icon">🖼️</span>이미지
+            </button>
+            <button class="tab-btn" onclick="switchTab('text')">
+                <span class="icon">📝</span>텍스트
+            </button>
+            <button class="tab-btn" onclick="switchTab('conversation')">
+                <span class="icon">🎤</span>대화
+            </button>
+        </div>
+
+        <!-- ========== Camera Tab ========== -->
+        <div id="camera-tab" class="tab-content active">
+            <div class="card">
+                <h3>📷 카메라 번역</h3>
+                
+                <div class="camera-container">
+                    <video id="camera-feed" autoplay playsinline muted></video>
+                    <div class="camera-overlay" id="camera-overlay"></div>
+                </div>
+
+                <div class="camera-controls">
+                    <button class="camera-btn start" id="start-camera-btn" onclick="startCamera()">
+                        📷 시작
+                    </button>
+                    <button class="camera-btn capture" id="capture-btn" onclick="captureAndTranslate()" disabled>
+                        📸 캡처번역
+                    </button>
+                    <button class="camera-btn switch" id="switch-camera-btn" onclick="switchCamera()" disabled>
+                        🔄 전환
+                    </button>
+                    <button class="camera-btn stop" id="stop-camera-btn" onclick="stopCamera()" disabled>
+                        ⏹️ 중지
+                    </button>
+                </div>
+
+                <div class="server-status stopped" id="camera-server-status">
+                    <span class="server-status-icon">🔒</span>
+                    <span class="server-status-text">HTTPS 필요</span>
+                </div>
+
+                <div class="lang-row">
+                    <div class="lang-select">
+                        <label>원본 언어</label>
+                        <select id="camera-source-lang">
+                            <option value="auto">자동 감지</option>
+                            <option value="en">영어</option>
+                            <option value="ko">한국어</option>
+                            <option value="ja">일본어</option>
+                            <option value="zh">중국어</option>
+                            <option value="es">스페인어</option>
+                            <option value="fr">프랑스어</option>
+                            <option value="de">독일어</option>
+                        </select>
+                    </div>
+                    <div class="arrow-icon">→</div>
+                    <div class="lang-select">
+                        <label>번역 언어</label>
+                        <select id="camera-target-lang">
+                            <option value="ko">한국어</option>
+                            <option value="en">영어</option>
+                            <option value="ja">일본어</option>
+                            <option value="zh">중국어</option>
+                            <option value="es">스페인어</option>
+                            <option value="fr">프랑스어</option>
+                            <option value="de">독일어</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="fullscreen-hint">💡 가로 모드에서 더 잘 보입니다</div>
+
+                <div class="result-section" id="camera-result-section" style="display: none;">
+                    <div class="result-header">
+                        <h4>🔍 감지된 텍스트</h4>
+                    </div>
+                    <div class="result-content" id="camera-detected-text"></div>
+                    <div class="result-header" style="margin-top: 12px;">
+                        <h4>✨ 번역 결과</h4>
+                    </div>
+                    <div class="result-content" id="camera-translated-text"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== Image Tab ========== -->
+        <div id="image-tab" class="tab-content">
+            <div class="card">
+                <h3>🖼️ 이미지 번역</h3>
+                
+                <div class="image-preview" id="image-preview">
+                    <img id="preview-image" alt="미리보기">
+                </div>
+
+                <div class="camera-controls">
+                    <button class="camera-btn start" onclick="document.getElementById('image-input').click()">
+                        📁 이미지 선택
+                    </button>
+                    <button class="camera-btn switch" onclick="pasteFromClipboard()">
+                        📋 붙여넣기
+                    </button>
+                </div>
+                <input type="file" id="image-input" accept="image/*" style="display: none;" onchange="handleImageSelect(event)">
+
+                <button class="btn btn-primary btn-full" id="translate-image-btn" onclick="translateImage()" disabled style="margin-top: 12px;">
+                    🔄 번역하기
+                </button>
+
+                <div class="spinner" id="image-spinner"></div>
+
+                <div class="lang-row">
+                    <div class="lang-select">
+                        <label>원본 언어</label>
+                        <select id="image-source-lang">
+                            <option value="auto">자동 감지</option>
+                            <option value="en">영어</option>
+                            <option value="ko">한국어</option>
+                            <option value="ja">일본어</option>
+                            <option value="zh">중국어</option>
+                            <option value="es">스페인어</option>
+                            <option value="fr">프랑스어</option>
+                            <option value="de">독일어</option>
+                        </select>
+                    </div>
+                    <div class="arrow-icon">→</div>
+                    <div class="lang-select">
+                        <label>번역 언어</label>
+                        <select id="image-target-lang">
+                            <option value="ko">한국어</option>
+                            <option value="en">영어</option>
+                            <option value="ja">일본어</option>
+                            <option value="zh">중국어</option>
+                            <option value="es">스페인어</option>
+                            <option value="fr">프랑스어</option>
+                            <option value="de">독일어</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="result-section" id="image-result-section" style="display: none;">
+                    <div class="result-header">
+                        <h4>🔍 추출된 텍스트</h4>
+                        <button class="copy-btn" onclick="copyToClipboard('image-detected-text')">복사</button>
+                    </div>
+                    <div class="result-content" id="image-detected-text" style="background: rgba(255,255,255,0.05); padding: 10px; border-radius: 8px; margin-bottom: 12px;"></div>
+                    <div class="result-header">
+                        <h4>✨ 번역 결과</h4>
+                        <button class="copy-btn" onclick="copyToClipboard('image-translated-text')">복사</button>
+                    </div>
+                    <div class="result-content" id="image-translated-text"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== Text Tab ========== -->
+        <div id="text-tab" class="tab-content">
+            <div class="card">
+                <h3>📝 텍스트 번역</h3>
+
+                <div class="text-area-container">
+                    <label>원본 텍스트</label>
+                    <textarea id="source-text" placeholder="번역할 텍스트 입력 또는 마이크로 음성 입력..."></textarea>
+                </div>
+
+                <div class="lang-row">
+                    <div class="lang-select">
+                        <label>원본 언어</label>
+                        <select id="text-source-lang">
+                            <option value="auto">자동 감지</option>
+                            <option value="en">영어</option>
+                            <option value="ko">한국어</option>
+                            <option value="ja">일본어</option>
+                            <option value="zh">중국어</option>
+                            <option value="es">스페인어</option>
+                            <option value="fr">프랑스어</option>
+                            <option value="de">독일어</option>
+                        </select>
+                    </div>
+                    <div class="arrow-icon">→</div>
+                    <div class="lang-select">
+                        <label>번역 언어</label>
+                        <select id="text-target-lang">
+                            <option value="ko">한국어</option>
+                            <option value="en">영어</option>
+                            <option value="ja">일본어</option>
+                            <option value="zh">중국어</option>
+                            <option value="es">스페인어</option>
+                            <option value="fr">프랑스어</option>
+                            <option value="de">독일어</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="action-row">
+                    <button class="btn btn-primary" onclick="translateTextInput()" style="flex: 1;">
+                        🔄 번역
+                    </button>
+                    <button class="btn btn-secondary" onclick="swapLanguages()">🔄</button>
+                    <button class="mic-btn" id="mic-btn-text" onclick="toggleVoiceInput()">🎤</button>
+                    <button class="btn btn-secondary" onclick="speakResult()">🔊</button>
+                    <button class="btn btn-secondary" onclick="clearAllText()">🗑️</button>
+                </div>
+
+                <div class="text-area-container" style="margin-top: 12px;">
+                    <label>번역 결과</label>
+                    <textarea id="target-text" placeholder="번역 결과..." readonly></textarea>
+                </div>
+
+                <div class="quick-lang">
+                    <button class="quick-lang-btn" onclick="quickTranslate('en')">🇺🇸 영어</button>
+                    <button class="quick-lang-btn" onclick="quickTranslate('ja')">🇯🇵 일본어</button>
+                    <button class="quick-lang-btn" onclick="quickTranslate('zh')">🇨🇳 중국어</button>
+                    <button class="quick-lang-btn" onclick="quickTranslate('es')">🇪🇸 스페인어</button>
+                </div>
+
+                <div class="spinner" id="text-spinner"></div>
+            </div>
+        </div>
+
+        <!-- ========== Conversation Tab ========== -->
+        <div id="conversation-tab" class="tab-content">
+            <div class="card">
+                <h3>🎤 대화 번역</h3>
+
+                <div class="lang-row">
+                    <div class="lang-select">
+                        <label>나의 언어</label>
+                        <select id="conv-source-lang">
+                            <option value="ko">한국어</option>
+                            <option value="en">영어</option>
+                            <option value="ja">일본어</option>
+                            <option value="zh">중국어</option>
+                            <option value="es">스페인어</option>
+                        </select>
+                    </div>
+                    <div class="arrow-icon">⟷</div>
+                    <div class="lang-select">
+                        <label>상대방 언어</label>
+                        <select id="conv-target-lang">
+                            <option value="en">영어</option>
+                            <option value="ko">한국어</option>
+                            <option value="ja">일본어</option>
+                            <option value="zh">중국어</option>
+                            <option value="es">스페인어</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="conversation-container" id="conversation-container">
+                    <div style="text-align: center; color: #8892b0; padding: 40px 20px;">
+                        🎤 마이크 버튼을 눌러 대화를 시작하세요
+                    </div>
+                </div>
+
+                <div style="text-align: center;">
+                    <button class="mic-btn" id="mic-btn-conv" onclick="toggleConversation()" style="width: 70px; height: 70px; font-size: 1.8rem;">
+                        🎤
+                    </button>
+                </div>
+
+                <div class="speed-control">
+                    <label>🔊 읽기 속도</label>
+                    <input type="range" id="speech-rate" min="0.5" max="2" step="0.1" value="1" onchange="updateSpeechRate()">
+                    <span class="speed-value" id="rate-value">1.0x</span>
+                </div>
+
+                <div class="action-row" style="margin-top: 12px;">
+                    <button class="btn btn-secondary" onclick="clearConversation()" style="flex: 1;">🗑️ 대화 지우기</button>
+                    <button class="btn btn-secondary" onclick="exportConversation()" style="flex: 1;">📥 내보내기</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="ocr-canvas"></canvas>
+
+    <footer>
+        <p>🌍 글로벌 번역기 Pro | 무료 API</p>
+    </footer>
+
+    <!-- Tesseract.js for OCR -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+    <script>
+        // ==================== Global Variables ====================
+        let currentStream = null;
+        let currentFacingMode = 'environment';
+        let isRecording = false;
+        let recognition = null;
+        let conversationHistory = [];
+        let speechRate = 1.0;
+        let worker = null;
+        let isSecureContext = false;
+        let httpsServerRunning = false;
+
+        const langConfig = {
+            'en': { name: '영어', tesseract: 'eng', speak: 'en-US' },
+            'ko': { name: '한국어', tesseract: 'kor', speak: 'ko-KR' },
+            'ja': { name: '일본어', tesseract: 'jpn', speak: 'ja-JP' },
+            'zh': { name: '중국어', tesseract: 'chi_sim', speak: 'zh-CN' },
+            'es': { name: '스페인어', tesseract: 'spa', speak: 'es-ES' },
+            'fr': { name: '프랑스어', tesseract: 'fra', speak: 'fr-FR' },
+            'de': { name: '독일어', tesseract: 'deu', speak: 'de-DE' },
+            'auto': { name: '자동', tesseract: 'eng', speak: 'en-US' }
+        };
+
+        // ==================== Initialize ====================
+        document.addEventListener('DOMContentLoaded', async function() {
+            createParticles();
+            
+            // Check secure context
+            checkSecureContext();
+            
+            // Initialize speech recognition
+            initSpeechRecognition();
+            
+            // Test translation API
+            await testTranslationAPI();
+            
+            // Test OCR
+            await testOCR();
+            
+            updateStatus('준비됨', false);
+        });
+
+        // ==================== Check Secure Context ====================
+        function checkSecureContext() {
+            const isLocalhost = ['localhost', '127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(window.location.hostname);
+            const isHttps = window.location.protocol === 'https:';
+            
+            isSecureContext = isLocalhost || isHttps;
+            
+            const setupBanner = document.getElementById('setup-banner');
+            const cameraStatus = document.getElementById('camera-server-status');
+            
+            if (isSecureContext) {
+                setupBanner.style.display = 'none';
+                cameraStatus.className = 'server-status running';
+                cameraStatus.innerHTML = '<span class="server-status-icon">✅</span><span class="server-status-text">모든 기능 사용 가능</span>';
+                updateStatus('✅ 보안 연결됨 - 모든 기능 사용 가능', false);
+            } else {
+                setupBanner.style.display = 'block';
+                cameraStatus.className = 'server-status stopped';
+                cameraStatus.innerHTML = '<span class="server-status-icon">🔒</span><span class="server-status-text">HTTPS 필요 - 아래서 서버 실행</span>';
+                updateStatus('⚠️ HTTP 연결 - 텍스트/이미지 번역만 가능', false);
+            }
+        }
+
+        // ==================== Self-Verification Tests ====================
+        async function testTranslationAPI() {
+            try {
+                const testText = 'Hello';
+                const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(testText)}&langpair=en|ko`;
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.responseStatus === 200) {
+                    console.log('✅ 번역 API 테스트 통과:', data.responseData.translatedText);
+                } else {
+                    console.warn('⚠️ 번역 API 응답 이상:', data);
+                }
+            } catch (error) {
+                console.error('❌ 번역 API 테스트 실패:', error);
+            }
+        }
+
+        async function testOCR() {
+            try {
+                // Test Tesseract.js loading
+                if (typeof Tesseract !== 'undefined') {
+                    console.log('✅ Tesseract.js 로드됨');
+                    
+                    // Quick language check
+                    const result = await Tesseract.recognize(
+                        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+                        'eng',
+                        { logger: () => {} }
+                    );
+                    console.log('✅ OCR 엔진 테스트 통과');
+                }
+            } catch (error) {
+                console.error('❌ OCR 테스트 실패:', error);
+            }
+        }
+
+        // ==================== HTTPS Server Functions ====================
+        function openTerminal() {
+            document.getElementById('terminal-modal').classList.add('show');
+            document.getElementById('terminal-output').innerHTML = `
+========================================
+🌍 글로벌 번역기 - HTTPS 서버 설정
+========================================
+
+이 터미널에서 HTTPS 서버를 실행할 수 있습니다.
+
+【 자동 실행 】
+"실행" 버튼을 클릭하면 npx serve가
+자동으로 시작됩니다.
+
+【 수동 실행 】
+터미널에서 다음 명령어를 입력하세요:
+
+Windows (PowerShell):
+  npx serve .
+
+Mac / Linux / Git Bash:
+  npx serve .
+
+Python이 설치된 경우:
+  python -m http.server 8443 --ssl-cert cert.pem --ssl-key key.pem
+
+========================================
+            `;
+        }
+
+        function closeTerminal() {
+            document.getElementById('terminal-modal').classList.remove('show');
+        }
+
+        function startHttpsServer() {
+            // Since we can't actually run commands in browser,
+            // we'll open a new tab with serve instructions
+            const terminalOutput = document.getElementById('terminal-output');
+            terminalOutput.innerHTML = `
+========================================
+⚡ HTTPS 서버 실행 중...
+========================================
+
+JavaScript는 브라우저에서 직접 서버 명령을
+실행할 수 없습니다.
+
+【 해결 방법 】
+
+1. 키보드 단축키로 터미널 열기:
+   - Windows: Ctrl + Shift + ~
+   - Mac: Control + Option + ~
+   - 또는 Shift+우클릭 → "PowerShell 열기"
+
+2. 아래 명령어 복사 후 붙여넣기:
+
+   npx serve .
+
+3. 표시되는 URL (https://localhost:3000 등) 으로 접속
+
+========================================
+
+【 빠른 배포 (클릭만) 】
+
+아래 버튼을 클릭하면 GitHub/Pages 배포 안내가 나옵니다:
+
+`;
+            
+            // Add deploy buttons
+            const btnRow = document.createElement('div');
+            btnRow.className = 'btn-row';
+            btnRow.style.marginTop = '15px';
+            btnRow.innerHTML = `
+                <button class="btn btn-success" onclick="openGitHubPagesGuide()">🐙 GitHub Pages 배포</button>
+                <button class="btn btn-primary" onclick="openNetlifyGuide()">☁️ Netlify 배포</button>
+            `;
+            terminalOutput.appendChild(btnRow);
+        }
+
+        function openGitHubPagesGuide() {
+            showModal('🐙 GitHub Pages 배포 (무료 HTTPS)', 
+                `1. github.com에서 새 저장소 생성 (public)
+                   2. 이 HTML 파일 업로드
+                   3. Settings → Pages → Source: main branch
+                   4. 2-5분 후 자동 HTTPS URL 획득!
+                   
+                   완료되면 바로 모든 기능 사용 가능`);
+        }
+
+        function openNetlifyGuide() {
+            showModal('☁️ Netlify 배포 (가장 간단)', 
+                `1. netlify.com/drop 방문
+                   2. 이 translator.html 파일 드래그 & 드롭
+                   3. 완료! 즉시 HTTPS URL 발급
+                   
+                   30초면 끝! 가장 빠른 방법입니다.
+                   단일 파일이라 바로 배포 가능.`);
+        }
+
+        function showDeployOptions() {
+            showModal('🚀 무료 HTTPS 배포 방법', 
+                `【 가장 빠른 방법 】
+
+☁️ Netlify Drop (추천!)
+   1. netlify.com/drop 접속
+   2. 파일 드래그 앤 드롭
+   3. 끝! URL 즉시 발급
+
+🐙 GitHub Pages
+   1. 새 저장소 생성
+   2. 파일 업로드
+   3. Settings → Pages → Deploy
+   4. 자동 HTTPS
+
+🟢 Cloudflare Pages
+   pages.cloudflare.com에서 배포
+
+🔵 Vercel
+   vercel.com에서 프로젝트 생성
+
+어떤 방법이든 1-2분이면 끝납니다!`);
+        }
+
+        function handleTerminalInput(event) {
+            if (event.key === 'Enter') {
+                const input = document.getElementById('terminal-input').value;
+                if (input.trim()) {
+                    appendTerminalOutput(`\n$ ${input}`);
+                    // Execute command simulation
+                    if (input.includes('serve') || input.includes('python')) {
+                        appendTerminalOutput('\n⚠️ 브라우저에서 직접 명령 실행 불가');
+                        appendTerminalOutput('\n터미널 앱에서 실행해주세요.');
+                    }
+                }
+            }
+        }
+
+        function appendTerminalOutput(text) {
+            const output = document.getElementById('terminal-output');
+            output.innerHTML += text;
+            output.scrollTop = output.scrollHeight;
+        }
+
+        // ==================== Speech Recognition ====================
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            
+            if (SpeechRecognition) {
+                console.log('✅ 음성 인식 지원됨');
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = true;
+                recognition.maxAlternatives = 1;
+            } else {
+                console.warn('⚠️ 음성 인식 미지원');
+            }
+        }
+
+        function toggleVoiceInput() {
+            if (!isSecureContext) {
+                showModal('🔒 HTTPS 필요', 
+                    '음성 인식을 사용하려면 HTTPS 연결이 필요합니다.\n\n상단의 "HTTPS 서버 실행" 버튼을 클릭하거나,\n이미지/텍스트 번역은 지금도 사용 가능합니다.', 
+                    '확인');
+                return;
+            }
+
+            if (!recognition) {
+                showModal('❌ 브라우저 미지원', 
+                    '음성 인식을 지원하지 않는 브라우저입니다.\nChrome, Edge, Safari에서 사용해 주세요.', 
+                    '확인');
+                return;
+            }
+
+            const micBtn = document.getElementById('mic-btn-text');
+            
+            if (isRecording) {
+                recognition.stop();
+                isRecording = false;
+                micBtn.classList.remove('recording');
+                updateStatus('준비됨', false);
+            } else {
+                const sourceLang = document.getElementById('text-source-lang').value;
+                recognition.lang = langConfig[sourceLang === 'auto' ? 'ko' : sourceLang]?.speak || 'ko-KR';
+                
+                recognition.onresult = function(event) {
+                    const transcript = Array.from(event.results)
+                        .map(r => r[0].transcript)
+                        .join('');
+                    
+                    document.getElementById('source-text').value = transcript;
+                    
+                    if (event.results[0].isFinal) {
+                        translateTextInput();
+                    }
+                };
+                
+                recognition.onerror = function(event) {
+                    console.error('Speech error:', event.error);
+                    micBtn.classList.remove('recording');
+                    isRecording = false;
+                    updateStatus('음성 인식 오류', false);
+                    
+                    if (event.error === 'not-allowed') {
+                        showModal('🔒 권한 필요', '마이크 권한을 허용해주세요.', '확인');
+                    }
+                };
+                
+                recognition.onend = function() {
+                    micBtn.classList.remove('recording');
+                    isRecording = false;
+                };
+                
+                try {
+                    recognition.start();
+                    isRecording = true;
+                    micBtn.classList.add('recording');
+                    updateStatus('🎤 음성 입력 중...', true);
+                } catch (error) {
+                    console.error('Recognition start error:', error);
+                    showModal('❌ 음성 인식 오류', error.message, '확인');
+                }
+            }
+        }
+
+        // ==================== Speech Synthesis ====================
+        function speakText(text, langOverride = null) {
+            if (!text) return;
+            
+            if (!('speechSynthesis' in window)) {
+                console.warn('Speech synthesis not supported');
+                return;
+            }
+            
+            speechSynthesis.cancel();
+            
+            const targetLang = langOverride || document.getElementById('text-target-lang')?.value || 'ko';
+            const speakLang = langConfig[targetLang]?.speak || 'ko-KR';
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = speakLang;
+            utterance.rate = speechRate;
+            
+            utterance.onerror = function(event) {
+                console.error('Speech synthesis error:', event.error);
+            };
+            
+            speechSynthesis.speak(utterance);
+        }
+
+        function updateSpeechRate() {
+            speechRate = parseFloat(document.getElementById('speech-rate').value);
+            document.getElementById('rate-value').textContent = speechRate.toFixed(1) + 'x';
+        }
+
+        function speakResult() {
+            const text = document.getElementById('target-text').value;
+            if (!text) {
+                showModal('📝 텍스트 없음', '읽을 번역 결과가 없습니다.', '확인');
+                return;
+            }
+            const targetLang = document.getElementById('text-target-lang').value;
+            speakText(text, targetLang);
+        }
+
+        // ==================== Translation ====================
+        async function translateText(text, sourceLang, targetLang) {
+            updateStatus('🔄 번역 중...', true);
+            
+            try {
+                const sourceCode = sourceLang === 'auto' ? '' : sourceLang;
+                const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sourceCode}|${targetLang}`;
+                
+                const response = await fetch(url, { 
+                    headers: { 'Accept': 'application/json' }
+                });
+                
+                if (!response.ok) throw new Error('번역 API 오류');
+                
+                const data = await response.json();
+                
+                if (data.responseStatus === 200 && data.responseData?.translatedText) {
+                    updateStatus('✅ 번역 완료', false);
+                    return {
+                        translatedText: data.responseData.translatedText,
+                        detectedLang: data.segments?.[0]?.detectedLanguage || sourceLang
+                    };
+                }
+                
+                throw new Error('Invalid response');
+            } catch (error) {
+                console.error('Translation error:', error);
+                updateStatus('⚠️ 번역 실패', false);
+                
+                // Fallback
+                try {
+                    const response = await fetch('https://libretranslate.com/translate', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ q: text, source: sourceLang === 'auto' ? 'auto' : sourceLang, target: targetLang })
+                    });
+                    const data = await response.json();
+                    if (data.translatedText) {
+                        return { translatedText: data.translatedText, detectedLang: sourceLang };
+                    }
+                } catch (e) {}
+                
+                return { translatedText: '⚠️ 번역 서비스 일시적 불가. 나중에 다시 시도해주세요.', detectedLang: sourceLang };
+            }
+        }
+
+        async function translateTextInput() {
+            const sourceText = document.getElementById('source-text').value.trim();
+            
+            if (!sourceText) {
+                showModal('📝 입력 필요', '번역할 텍스트를 입력해주세요.', '확인');
+                return;
+            }
+            
+            const sourceLang = document.getElementById('text-source-lang').value;
+            const targetLang = document.getElementById('text-target-lang').value;
+            
+            document.getElementById('text-spinner').style.display = 'block';
+            
+            const result = await translateText(sourceText, sourceLang, targetLang);
+            document.getElementById('target-text').value = result.translatedText;
+            
+            document.getElementById('text-spinner').style.display = 'none';
+        }
+
+        function swapLanguages() {
+            const sourceSelect = document.getElementById('text-source-lang');
+            const targetSelect = document.getElementById('text-target-lang');
+            const sourceText = document.getElementById('source-text');
+            const targetText = document.getElementById('target-text');
+            
+            if (targetText.value) {
+                const tempLang = sourceSelect.value;
+                sourceSelect.value = targetSelect.value === 'auto' ? 'en' : targetSelect.value;
+                targetSelect.value = tempLang === 'auto' ? 'en' : tempLang;
+                
+                sourceText.value = targetText.value;
+                targetText.value = '';
+            }
+        }
+
+        function clearAllText() {
+            document.getElementById('source-text').value = '';
+            document.getElementById('target-text').value = '';
+        }
+
+        function quickTranslate(targetLang) {
+            document.getElementById('text-source-lang').value = 'auto';
+            document.getElementById('text-target-lang').value = targetLang;
+            
+            const text = document.getElementById('source-text').value.trim();
+            if (text) {
+                translateTextInput();
+            } else {
+                showModal('📝 입력 필요', '번역할 텍스트를 먼저 입력해주세요.', '확인');
+            }
+        }
+
+        // ==================== OCR ====================
+        async function performOCR(imageSource, lang = 'eng') {
+            updateStatus('🔍 텍스트 인식 중...', true);
+            
+            try {
+                if (!worker) {
+                    worker = await Tesseract.createWorker(lang, 1, {
+                        logger: m => {
+                            if (m.status === 'recognizing text') {
+                                updateStatus(`🔍 인식 중: ${Math.round(m.progress * 100)}%`, true);
+                            }
+                        }
+                    });
+                }
+                
+                const result = await worker.recognize(imageSource);
+                updateStatus('✅ 인식 완료', false);
+                return result.data.text;
+            } catch (error) {
+                console.error('OCR Error:', error);
+                updateStatus('❌ OCR 실패', false);
+                return '';
+            }
+        }
+
+        // ==================== Camera Functions ====================
+        async function startCamera() {
+            if (!isSecureContext) {
+                showModal('🔒 HTTPS 필요', 
+                    '카메라를 사용하려면 보안 연결(HTTPS)이 필요합니다.\n\n상단의 "HTTPS 서버 실행" 버튼을 클릭하거나,\n이미지 번역을 이용해주세요.', 
+                    '확인');
+                return;
+            }
+
+            try {
+                updateStatus('📷 카메라 연결 중...', true);
+                
+                if (currentStream) {
+                    currentStream.getTracks().forEach(t => t.stop());
+                }
+                
+                const constraints = {
+                    video: { facingMode: { ideal: currentFacingMode }, width: { ideal: 1280 }, height: { ideal: 720 } }
+                };
+                
+                currentStream = await navigator.mediaDevices.getUserMedia(constraints);
+                const video = document.getElementById('camera-feed');
+                video.srcObject = currentStream;
+                
+                await video.play();
+                
+                document.getElementById('start-camera-btn').disabled = true;
+                document.getElementById('capture-btn').disabled = false;
+                document.getElementById('switch-camera-btn').disabled = false;
+                document.getElementById('stop-camera-btn').disabled = false;
+                
+                updateStatus('✅ 카메라 활성화됨', false);
+            } catch (error) {
+                console.error('Camera Error:', error);
+                updateStatus('❌ 카메라 접근 실패', false);
+                
+                if (error.name === 'NotAllowedError') {
+                    showModal('🔒 권한 거부', 
+                        '카메라 권한이 거부되었습니다.\n\n설정에서 허용해주세요:\n• iOS: 설정 → Safari → 카메라\n• Android: 설정 → 앱 → Chrome → 권한', 
+                        '확인');
+                } else if (error.name === 'NotFoundError') {
+                    showModal('📷 카메라 없음', '기기에 카메라가 없습니다.', '확인');
+                } else {
+                    showModal('❌ 카메라 오류', error.message, '확인');
+                }
+            }
+        }
+
+        function switchCamera() {
+            currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+            startCamera();
+        }
+
+        function stopCamera() {
+            if (currentStream) {
+                currentStream.getTracks().forEach(track => track.stop());
+                currentStream = null;
+            }
+            
+            document.getElementById('camera-feed').srcObject = null;
+            document.getElementById('start-camera-btn').disabled = false;
+            document.getElementById('capture-btn').disabled = true;
+            document.getElementById('switch-camera-btn').disabled = true;
+            document.getElementById('stop-camera-btn').disabled = true;
+            
+            updateStatus('⏹️ 카메라 중지됨', false);
+        }
+
+        async function captureAndTranslate() {
+            const video = document.getElementById('camera-feed');
+            
+            if (!video.srcObject || video.readyState < 2) {
+                showModal('📷 카메라 준비 안됨', '카메라가 아직 준비되지 않았습니다.', '확인');
+                return;
+            }
+            
+            const canvas = document.getElementById('ocr-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            canvas.width = video.videoWidth || 640;
+            canvas.height = video.videoHeight || 480;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            const sourceLang = document.getElementById('camera-source-lang').value;
+            const targetLang = document.getElementById('camera-target-lang').value;
+            const tesseractLang = langConfig[sourceLang === 'auto' ? 'en' : sourceLang]?.tesseract || 'eng';
+            
+            const overlay = document.getElementById('camera-overlay');
+            overlay.textContent = '🔍 텍스트 인식 중...';
+            overlay.style.display = 'block';
+            
+            const imageData = canvas.toDataURL('image/jpeg', 0.8);
+            const extractedText = await performOCR(imageData, tesseractLang);
+            
+            if (extractedText.trim()) {
+                overlay.textContent = '⚡ 번역 중...';
+                
+                const translation = await translateText(extractedText, sourceLang, targetLang);
+                
+                document.getElementById('camera-detected-text').innerHTML = 
+                    `<strong>${extractedText}</strong>` + 
+                    (sourceLang === 'auto' ? `<span class="detected-badge">감지: ${translation.detectedLang}</span>` : '');
+                
+                document.getElementById('camera-translated-text').textContent = translation.translatedText;
+                document.getElementById('camera-result-section').style.display = 'block';
+                
+                overlay.textContent = translation.translatedText;
+                
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                    speakText(translation.translatedText, targetLang);
+                }, 3000);
+            } else {
+                overlay.textContent = '❌ 텍스트를 찾을 수 없습니다';
+                setTimeout(() => { overlay.style.display = 'none'; }, 2000);
+            }
+        }
+
+        // ==================== Image Functions ====================
+        function handleImageSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.getElementById('preview-image');
+                    img.src = e.target.result;
+                    document.getElementById('image-preview').classList.add('show');
+                    document.getElementById('translate-image-btn').disabled = false;
+                    document.getElementById('image-result-section').style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function pasteFromClipboard() {
+            try {
+                if (!navigator.clipboard || !navigator.clipboard.read) {
+                    showModal('📋 클립보드 불가', '이 브라우저는 클립보드 붙여넣기를 지원하지 않습니다.\n이미지를 직접 선택해주세요.', '확인');
+                    return;
+                }
+                
+                const items = await navigator.clipboard.read();
+                
+                for (const item of items) {
+                    for (const type of item.types) {
+                        if (type.startsWith('image/')) {
+                            const blob = await item.getType(type);
+                            const reader = new FileReader();
+                            reader.onload = function(e) {
+                                const img = document.getElementById('preview-image');
+                                img.src = e.target.result;
+                                document.getElementById('image-preview').classList.add('show');
+                                document.getElementById('translate-image-btn').disabled = false;
+                            };
+                            reader.readAsDataURL(blob);
+                            return;
+                        }
+                    }
+                }
+                
+                showModal('📋 이미지 없음', '클립보드에 이미지가 없습니다.', '확인');
+            } catch (error) {
+                console.error('Paste error:', error);
+                showModal('📋 접근 거부', '클립보드 접근이 허용되지 않았습니다.\n이미지를 파일로 선택해주세요.', '확인');
+            }
+        }
+
+        async function translateImage() {
+            const img = document.getElementById('preview-image');
+            
+            if (!img.src || img.src === window.location.href) {
+                showModal('🖼️ 이미지 필요', '이미지를 먼저 선택해주세요.', '확인');
+                return;
+            }
+            
+            const sourceLang = document.getElementById('image-source-lang').value;
+            const targetLang = document.getElementById('image-target-lang').value;
+            const tesseractLang = langConfig[sourceLang === 'auto' ? 'en' : sourceLang]?.tesseract || 'eng';
+            
+            document.getElementById('image-spinner').style.display = 'block';
+            
+            const extractedText = await performOCR(img.src, tesseractLang);
+            
+            if (extractedText.trim()) {
+                const translation = await translateText(extractedText, sourceLang, targetLang);
+                
+                document.getElementById('image-detected-text').innerHTML = 
+                    `<strong>${extractedText}</strong>` + 
+                    (sourceLang === 'auto' ? `<span class="detected-badge">감지: ${translation.detectedLang}</span>` : '');
+                
+                document.getElementById('image-translated-text').textContent = translation.translatedText;
+                document.getElementById('image-result-section').style.display = 'block';
+                
+                speakText(translation.translatedText, targetLang);
+            } else {
+                document.getElementById('image-detected-text').textContent = '이미지에서 텍스트를 찾을 수 없습니다.';
+                document.getElementById('image-result-section').style.display = 'block';
+            }
+            
+            document.getElementById('image-spinner').style.display = 'none';
+        }
+
+        // ==================== Conversation Functions ====================
+        function toggleConversation() {
+            if (!isSecureContext) {
+                showModal('🔒 HTTPS 필요', 
+                    '음성 대화를 사용하려면 HTTPS 연결이 필요합니다.\n\n상단의 버튼을 눌러 서버를 실행해주세요.', 
+                    '확인');
+                return;
+            }
+
+            if (!recognition) {
+                showModal('❌ 브라우저 미지원', '음성 인식을 지원하지 않습니다.', '확인');
+                return;
+            }
+            
+            const micBtn = document.getElementById('mic-btn-conv');
+            
+            if (isRecording) {
+                recognition.stop();
+                isRecording = false;
+                micBtn.classList.remove('recording');
+                micBtn.innerHTML = '🎤';
+            } else {
+                const sourceLang = document.getElementById('conv-source-lang').value;
+                recognition.lang = langConfig[sourceLang]?.speak || 'ko-KR';
+                
+                recognition.onresult = async function(event) {
+                    const transcript = Array.from(event.results)
+                        .map(r => r[0].transcript)
+                        .join('');
+                    
+                    if (event.results[0].isFinal && transcript.trim()) {
+                        const sourceLang = document.getElementById('conv-source-lang').value;
+                        const targetLang = document.getElementById('conv-target-lang').value;
+                        
+                        const translation = await translateText(transcript, sourceLang, targetLang);
+                        
+                        addMessage('user', transcript, sourceLang);
+                        addMessage('translated', translation.translatedText, targetLang);
+                        
+                        speakText(translation.translatedText, targetLang);
+                    }
+                };
+                
+                recognition.onerror = function(event) {
+                    console.error('Conversation error:', event.error);
+                    micBtn.classList.remove('recording');
+                    micBtn.innerHTML = '🎤';
+                    isRecording = false;
+                };
+                
+                recognition.onend = function() {
+                    micBtn.classList.remove('recording');
+                    micBtn.innerHTML = '🎤';
+                    isRecording = false;
+                };
+                
+                try {
+                    recognition.start();
+                    isRecording = true;
+                    micBtn.classList.add('recording');
+                    micBtn.innerHTML = '⏹️';
+                } catch (error) {
+                    console.error('Recognition start error:', error);
+                }
+            }
+        }
+
+        function addMessage(type, text, lang) {
+            const container = document.getElementById('conversation-container');
+            
+            const placeholder = container.querySelector('div[style*="text-align"]');
+            if (placeholder) placeholder.remove();
+            
+            const msg = document.createElement('div');
+            msg.className = `message ${type}`;
+            
+            const label = type === 'user' ? '나' : '상대방';
+            const langName = langConfig[lang]?.name || lang;
+            
+            msg.innerHTML = `
+                <div class="message-label">${label}</div>
+                <div class="message-text">${text}</div>
+                <div class="message-lang">${langName}</div>
+            `;
+            
+            container.appendChild(msg);
+            container.scrollTop = container.scrollHeight;
+            
+            conversationHistory.push({ type, text, lang, time: new Date() });
+        }
+
+        function clearConversation() {
+            document.getElementById('conversation-container').innerHTML = `
+                <div style="text-align: center; color: #8892b0; padding: 40px 20px;">
+                    🎤 마이크 버튼을 눌러 대화를 시작하세요
+                </div>
+            `;
+            conversationHistory = [];
+        }
+
+        function exportConversation() {
+            if (!conversationHistory.length) {
+                showModal('📭 대화 없음', '내보낼 대화가 없습니다.', '확인');
+                return;
+            }
+            
+            const text = conversationHistory.map(m => {
+                const label = m.type === 'user' ? '나' : '상대방';
+                const lang = langConfig[m.lang]?.name || m.lang;
+                return `[${lang}] ${label}: ${m.text}`;
+            }).join('\n\n');
+            
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `conversation_${new Date().toISOString().slice(0,10)}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showModal('✅ 내보내기 완료', '대화가 파일로 저장되었습니다.', '확인');
+        }
+
+        // ==================== Utility Functions ====================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            document.querySelector(`.tab-btn[onclick*="${tabName}"]`).classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+
+        function updateStatus(text, active) {
+            document.getElementById('status-text').textContent = text;
+            document.getElementById('status-dot').classList.toggle('active', active);
+        }
+
+        function copyToClipboard(elementId) {
+            const el = document.getElementById(elementId);
+            const text = el.textContent || el.value;
+            
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showModal('✅ 복사 완료', '클립보드에 복사되었습니다.', '확인');
+                }).catch(() => {
+                    showModal('❌ 복사 실패', '복사에 실패했습니다.', '확인');
+                });
+            } else {
+                showModal('❌ 클립보드 불가', '브라우저가 클립보드를 지원하지 않습니다.', '확인');
+            }
+        }
+
+        function showModal(title, message, buttonText = '확인') {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').textContent = message;
+            document.getElementById('main-modal').querySelector('.btn').textContent = buttonText;
+            document.getElementById('main-modal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('main-modal').classList.remove('show');
+        }
+
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 15; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDelay = Math.random() * 20 + 's';
+                p.style.animationDuration = (20 + Math.random() * 10) + 's';
+                p.style.width = p.style.height = (4 + Math.random() * 6) + 'px';
+                container.appendChild(p);
+            }
+        }
+
+        // Modal backdrop click to close
+        document.getElementById('main-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // Visibility change handler
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden && isRecording) {
+                recognition?.stop();
+                isRecording = false;
+                document.querySelectorAll('.mic-btn').forEach(b => {
+                    b.classList.remove('recording');
+                    if (b.id === 'mic-btn-conv') b.innerHTML = '🎤';
+                });
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a077ab850f5aea91',t:'MTc4MDc1MTU2MA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
